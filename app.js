@@ -280,7 +280,7 @@ function missionForm() {
   const f = ui.form;
   return backBtn('p-missions') + `<h1 class="title" style="font-size:26px">${f.id ? 'Modifier la mission' : 'Nouvelle mission'}</h1>
   <label class="f" for="f-titre">Mission</label><input id="f-titre" type="text" data-f="titre" value="${esc(f.titre)}" maxlength="60">
-  <label class="f">Squishies gagnés</label><div class="wrap">${[1, 2, 3].map(n => chip(String(n), f.pts === n, 'fSet', `data-k="pts" data-v="${n}"`)).join('')}</div>
+  <label class="f">Squishies gagnés</label><div class="wrap">${[1, 2, 3, 4].map(n => chip(String(n), f.pts === n, 'fSet', `data-k="pts" data-v="${n}"`)).join('')}</div>
   <label class="f">Jours</label><div class="wrap">${DL.map((d, i) => chip(d + ' ' + DAYFULL[i].slice(1, 3), f.jours.includes(i + 1), 'fDay', `data-v="${i + 1}"`)).join('')}</div>
   <div class="row between" style="margin-top:12px"><span>Horaire à respecter</span>${sw(f.horaire, 'fToggle', 'data-k="horaire"', 'Horaire à respecter')}</div>
   ${f.horaire ? `<label class="f" for="f-avant">Avant</label><input id="f-avant" type="time" data-f="avant" value="${esc(f.avant || '18:00')}">` : ''}
