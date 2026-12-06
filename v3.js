@@ -256,7 +256,7 @@
       st.textContent = `#dodofx{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:Fredoka,sans-serif;animation:fxin .4s}
 #dodofx .fxt{position:relative;z-index:3;font-size:clamp(28px,8vw,52px);font-weight:600;padding:0 20px;text-shadow:0 2px 12px rgba(0,0,0,.35);animation:pop .8s .3s both}
 #dodofx .fxs{position:relative;z-index:3;font-size:clamp(17px,4.5vw,24px);margin-top:10px;padding:0 24px;animation:pop .8s .7s both}
-#dodofx .fxp{position:absolute;left:0;bottom:0;height:6px;background:rgba(255,255,255,.85);width:100%;transform-origin:left;animation:fxbar 5s linear forwards}
+#dodofx .fxp{position:absolute;left:0;bottom:0;height:6px;background:rgba(255,255,255,.85);width:100%;transform-origin:left;animation:fxbar 9s linear forwards}
 #dodofx .fxk{position:absolute;bottom:18px;left:0;right:0;font-size:13px;opacity:.7;z-index:3}
 #dodofx .sp{position:absolute;width:7px;height:7px;border-radius:50%;animation:fw 1.5s ease-out forwards}
 #dodofx .cf{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards}
@@ -294,7 +294,7 @@
     let ended = false;
     const end = () => { if (ended) return; ended = true; fxStop(); done(); };
     el.addEventListener('click', end);
-    fxTimers.push(setTimeout(end, reduce ? 2500 : 5000));
+    fxTimers.push(setTimeout(end, reduce ? 2500 : 9000));
   }
   Object.assign(A, {
     dodo: () => { if (!behOf(today())) { toast('Un parent doit d\'abord valider ton comportement'); return; } const l = stats().lvl; playFx(l, () => { ui.route = 'dodo'; ui.modal = null; render(); }); },
