@@ -35,6 +35,7 @@
       'body[data-mode=child] .main[data-r=home] .home>.col::-webkit-scrollbar-thumb{background:#9A78F5;border-radius:8px;border:2px solid #EEE7F7}}' +
       '@media (min-width:700px) and (max-height:800px){body[data-mode=child] .main[data-r=home] .home{zoom:.82;height:calc(100%/.82)!important}}';
     document.head.appendChild(sc);
+    const s0 = document.createElement('style'); s0.textContent = '.tabonly{display:none}'; document.head.appendChild(s0);
     const s2 = document.createElement('style');
     const C = 'body[data-mode=child] ';
     s2.textContent = '@media (min-width:700px){' +
@@ -44,6 +45,7 @@
       C + '.main[data-r=home] .home>.col:nth-child(2){grid-column:1!important;grid-row:2!important}' +
       C + '.main[data-r=home] .home>.col:nth-child(3){grid-column:2!important;grid-row:1/3!important}' +
       C + '.main[data-r=home] .home .card.soft svg{height:min(34vh,310px)!important}' +
+      C + '.tabonly{display:flex!important;gap:10px}' + C + '.phoneonly{display:none!important}' +
       C + '.main[data-r=demandes]>*,' + C + '.main[data-r=meteo]>*{zoom:.8}' +
       C + '.main[data-r=meteo] .mood{min-height:96px!important;padding:6px!important;gap:2px!important}' +
       C + '.main[data-r=meteo] .mood svg{width:36px!important;height:36px!important}' +
