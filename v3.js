@@ -177,14 +177,15 @@
       <div class="bar" style="width:100%"><i style="width:${tot ? Math.min(100, Math.round(n / tot * 100)) : 0}%"></i></div>
     </div>
     <div class="card row" style="${bh ? '' : 'border:3px dashed var(--vio)'}"><span style="color:var(--pink)">${bh ? (nivOf(bh) === 'crise' ? wx('orage', 36) : ico(nivOf(bh) === 'moyen' ? I.cloud : I.heart, 32)) : ico(I.cloud, 32)}</span><div class="grow"><p class="small">Mon comportement du jour</p><p style="font-family:Fredoka;font-weight:500;font-size:21px">${bh ? esc(NIV[nivOf(bh)][0]) : 'En attente d\'un parent'}</p><p class="small">${bh ? 'Validé par un parent' + (momPts(bh) ? ' · +' + momPts(bh) + (momPts(bh) > 1 ? ' squishies' : ' squishy') : '') : 'Un parent doit le valider'}</p></div></div>
+    <div class="tabonly"><button class="btn pink" data-a="go" data-r="demandes" style="flex:1;padding:0 8px">Faire une demande</button><button class="btn ink" data-a="dodo" style="flex:1;padding:0 8px;${bh ? '' : 'opacity:.55'}">🌙 Avant de dormir</button></div>${bh ? '' : '<p class="small tabonly" style="text-align:center">Avant de dormir : disponible quand un parent a validé ton comportement.</p>'}
   </div>
   <div class="col">
     <h2 class="lab" style="margin:0">Mes missions du jour</h2>
     ${act.length ? act.map(x => missionRow(x, t)).join('') : (beh.length ? '' : '<div class="card">Pas de mission aujourd\'hui. Profite !</div>')}
     ${beh.length ? `<h2 class="lab" style="margin:6px 0 0">Mes comportements</h2>${beh.map(x => missionRow(x, t)).join('')}` : ''}
     ${rw ? `<div class="card vio row" style="gap:12px"><span class="dot done" style="width:40px;height:40px;border-radius:20px;background:var(--viol);color:var(--vio)">${ico(I.gift, 24)}</span><div class="grow"><p class="small">Ma récompense</p><p style="font-family:Fredoka;font-weight:500;font-size:19px">${esc(rw.txt)}</p></div><button class="btn pink sm" data-a="useReward" data-id="${rw.id}">Utiliser</button></div>` : ''}
-    <button class="btn pink block" data-a="go" data-r="demandes" style="margin-top:4px">Faire une demande</button>
-    <button class="btn ink block" data-a="dodo" style="min-height:60px;font-size:20px;${bh ? '' : 'opacity:.55'}">🌙 Avant de dormir</button>${bh ? '' : '<p class="small" style="text-align:center">Disponible quand un parent a validé ton comportement.</p>'}
+    <div class="phoneonly col" style="gap:8px"><button class="btn pink block" data-a="go" data-r="demandes" style="margin-top:4px">Faire une demande</button>
+    <button class="btn ink block" data-a="dodo" style="min-height:60px;font-size:20px;${bh ? '' : 'opacity:.55'}">🌙 Avant de dormir</button>${bh ? '' : '<p class="small" style="text-align:center">Disponible quand un parent a validé ton comportement.</p>'}</div>
   </div></div>`;
   };
   window.childMeteo = function () {
