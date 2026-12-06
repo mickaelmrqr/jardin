@@ -21,6 +21,17 @@
     }
     return h;
   };
+  const _pd = window.pDemandes;
+  window.pDemandes = function () {
+    let h = _pd();
+    if (ui.dtab === 'menu') return h;
+    S.requests.filter(r => !r.del && r.st && r.st !== 'pending').forEach(r => {
+      const btn = '<button class="btn soft sm" data-a="reply" data-id="' + r.id + '" style="align-self:flex-start">Modifier la réponse</button>';
+      const info = r.st === 'oui' ? '<p class="small" style="color:var(--pink);font-weight:700">' + (r.bonus ? '+' + r.bonus + ' min d\'écran en plus' : 'Pas de temps d\'écran en plus') + '</p>' : '';
+      h = h.replace(btn, info + '<button class="btn soft sm" data-a="reply" data-id="' + r.id + '" style="align-self:flex-start">Modifier (réponse, temps d\'écran)</button>');
+    });
+    return h;
+  };
   A.scrStop = () => { const a = window.xRem && window.xRem().a; if (!a) return; const n = Date.now(); a.end = n; a.u = n; save(); toast('Écran arrêté'); render(); };
   setInterval(() => {
     const t = document.getElementById('pt-t'); if (!t || !window.xRem) return;
