@@ -35,6 +35,26 @@
       'body[data-mode=child] .main[data-r=home] .home>.col::-webkit-scrollbar-thumb{background:#9A78F5;border-radius:8px;border:2px solid #EEE7F7}}' +
       '@media (min-width:700px) and (max-height:800px){body[data-mode=child] .main[data-r=home] .home{zoom:.82;height:calc(100%/.82)!important}}';
     document.head.appendChild(sc);
+    const s2 = document.createElement('style');
+    const C = 'body[data-mode=child] ';
+    s2.textContent = '@media (min-width:700px){' +
+      C + '.main[data-r=home] .home{grid-template-columns:1fr 1fr!important;grid-template-rows:auto minmax(0,1fr)!important}' +
+      C + '.main[data-r=home] .home>.head{grid-column:1!important;grid-row:1!important}' +
+      C + '.main[data-r=home] .home>.head .subt{display:none!important}' +
+      C + '.main[data-r=home] .home>.col:nth-child(2){grid-column:1!important;grid-row:2!important}' +
+      C + '.main[data-r=home] .home>.col:nth-child(3){grid-column:2!important;grid-row:1/3!important}' +
+      C + '.main[data-r=home] .home .card.soft svg{height:min(34vh,310px)!important}' +
+      C + '.main[data-r=demandes]>*,' + C + '.main[data-r=meteo]>*{zoom:.8}' +
+      C + '.main[data-r=meteo] .mood{min-height:96px!important;padding:6px!important;gap:2px!important}' +
+      C + '.main[data-r=meteo] .mood svg{width:36px!important;height:36px!important}' +
+      C + '#xbar{width:min(470px,54vw)!important}' +
+      C + '.nav{padding-right:min(490px,56vw)!important;min-height:84px}' +
+      C + '#xbar .xhd{min-height:68px!important;font-size:20px!important;gap:12px!important}' +
+      C + '#xbar .xhd b{font-size:32px!important}' +
+      C + '#xbar #xic svg{width:38px!important;height:38px!important}' +
+      C + '#xbar .xg button{min-height:72px!important;font-size:15px!important}' +
+      C + '#xbar .xgo{min-height:60px!important;font-size:20px!important}}';
+    document.head.appendChild(s2);
   } catch (e) { /* ignoré */ }
 
   // ---- tirer vers le bas pour recharger ----
