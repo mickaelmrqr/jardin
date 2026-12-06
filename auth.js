@@ -189,12 +189,11 @@ window.pValider = function () {
 };
 window.pPlus = function () {
   const item = (r, ic, t, s) => `<button class="card row" data-a="go" data-r="${r}" style="width:100%;border:0;text-align:left;min-height:64px"><span style="color:var(--vio)">${ico(ic, 28)}</span><span class="grow"><span style="display:block;font-size:17px">${t}</span><span class="small">${s}</span></span></button>`;
-  return pHead('Plus') + `<div class="col">${item('p-famille', I.heart, 'Famille', 'Code famille, adultes, enfants et mots de passe')}${item('p-moments', I.heart, 'Gentillesse et crises', 'Noter un moment')}${item('p-meteo', I.cloud, 'Météo des humeurs', 'Historique et mots')}${item('p-reglages', I.gear, 'Réglages', 'Objectif de la semaine')}<button class="btn line block" data-a="unlock" style="margin-top:6px">Quitter l'espace adulte</button></div>`;
+  return pHead('Plus') + `<div class="col">${item('p-famille', I.heart, 'Famille', 'Code famille, adultes, enfants et mots de passe')}${item('p-moments', I.heart, 'Gentillesse et crises', 'Noter un moment')}${item('p-meteo', I.cloud, 'Météo des humeurs', 'Historique et mots')}${item('p-reglages', I.gear, 'Réglages', 'Temps d\'écran')}<button class="btn line block" data-a="unlock" style="margin-top:6px">Quitter l'espace adulte</button></div>`;
 };
 window.pReglages = function () {
   return backBtn('p-plus') + pHead('Réglages', S.settings.prenom || '') +
-    `<label class="f" for="s-goal">Objectif de squishies par semaine</label><input id="s-goal" type="number" min="1" max="30" data-s="goal" value="${S.settings.goal}">
-    <label class="f" for="s-ecran">Temps d'écran par jour (minutes)</label><input id="s-ecran" type="number" min="1" max="600" data-s="ecran" value="${S.settings.ecran || 60}">
+    `    <label class="f" for="s-ecran">Temps d'écran par jour (minutes)</label><input id="s-ecran" type="number" min="1" max="600" data-s="ecran" value="${S.settings.ecran || 60}">
     <div class="col" style="margin-top:14px"><button class="btn soft block" data-a="exportData">Exporter les données (fichier)</button></div>`;
 };
 const _screen = window.screen;
