@@ -32,7 +32,7 @@
       kind: 'w', k: wn(w), wk: wKey(w), mk: w.k, prio: w.parler ? 0 : 3,
       t: w.parler ? nom() + ' veut en parler à un adulte' : 'Nouvelle météo : ' + mood(w.k).l, s: dateLabel(w.d) + ' à ' + w.t + (w.mot ? ' · ' + w.mot : '')
     }));
-    S.requests.filter(r => r.st === 'pending').forEach(r => out.push({ kind: 'q', k: r.id, id: r.id, prio: 1, ic: I.chat, t: 'Nouvelle demande', s: r.txt }));
+    S.requests.filter(r => r.st === 'pending' && !r.del).forEach(r => out.push({ kind: 'q', k: r.id, id: r.id, prio: 1, ic: I.chat, t: 'Nouvelle demande', s: r.txt }));
     const pend = S.log.filter(e => e.st === 'pending');
     if (pend.length) out.push({ kind: 'v', k: 'v', prio: 2, ic: I.check, t: pend.length + ' mission' + (pend.length > 1 ? 's' : '') + ' à valider', s: pend.map(e => (mById(e.mid) || { titre: '?' }).titre).slice(0, 3).join(', ') });
     if (hm() >= '18:00' && !behOf(today())) out.push({ kind: 'b', k: 'b', prio: 2, ic: I.heart, t: 'Comportement du jour à valider', s: 'À faire avant « Avant de dormir »' });
@@ -54,7 +54,7 @@
     return `<button class="card" data-a="go" data-r="${r}" style="border:0;text-align:left;min-height:104px;display:flex;flex-direction:column;gap:4px;position:relative"><span style="color:var(--vio)">${ico(ic, 28)}</span><span style="font-size:17px;font-weight:700;line-height:1.15">${t}</span><span class="small" style="line-height:1.2">${s}</span>${n ? `<span class="pill" style="position:absolute;top:10px;right:10px;background:var(--pink)">${n}</span>` : ''}</button>`;
   }
   function pMenu() {
-    const nw = notifs().filter(n => n.kind === 'w').length, rq = S.requests.filter(r => r.st === 'pending').length, rw = S.rewards.filter(r => r.req && !r.used).length;
+    const nw = notifs().filter(n => n.kind === 'w').length, rq = S.requests.filter(r => r.st === 'pending' && !r.del).length, rw = S.rewards.filter(r => r.req && !r.used).length;
     return pHead('Espace adulte', S.settings.prenom || '') + notifBar(true) +
       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('p-valider', I.check, 'À valider', 'Missions du jour', pendCount())}${tile('p-missions', I.list, 'Missions', 'Comportement et Action')}${tile('p-demandes', I.chat, 'Demandes', 'Reçues et menu', rq)}${tile('p-meteo', I.cloud, 'Météo', 'Humeurs et mots', nw)}${tile('p-moments', I.heart, 'Comportement', 'Note du jour à valider', behOf(today()) ? 0 : '!')}${tile('p-regles', I.rules, 'Règles', 'Si ça, alors ça')}${tile('p-recompenses', I.gift, 'Récompenses', 'Gagnées et demandées', rw)}${tile('p-famille', I.heart, 'Famille', 'Adultes, enfants, mots de passe')}${tile('p-reglages', I.gear, 'Réglages', 'Temps d\'écran')}</div>
       <button class="btn line block" data-a="unlock" style="margin-top:14px">Quitter l'espace adulte</button>`;
@@ -205,7 +205,7 @@
   function stats() {
     const t = today(), ms = missionsFor(t), isDone = m => { const e = entry(t, m.id); return e && (e.st === 'done' || e.st === 'pending'); };
     const missed = ms.filter(m => !isDone(m)), ws = S.weather.filter(x => x.d === t), mo = behOf(t) ? [behOf(t)] : [];
-    const reqs = S.requests.filter(r => r.d === t || r.rd === t);
+    const reqs = S.requests.filter(r => !r.del && (r.d === t || r.rd === t));
     const sM = ms.length ? (ms.length - missed.length) / ms.length : .6;
     const sW = ws.length ? ws.reduce((a, w) => a + (MV[w.k] || .5), 0) / ws.length : .6;
     const kv = { super: 1, gentille: .75, moyen: .5, crise: .15 };
