@@ -12,12 +12,16 @@
   const NIV = { super: ['Super gentille', 2], gentille: ['Gentille', 1], moyen: ['Moyen', 0], crise: ['Crise', 0] };
   const nivOf = x => x.type === 'gentil' ? 'gentille' : (NIV[x.type] ? x.type : 'moyen');
   const momPts = x => { const n = nivOf(x); return n === 'super' ? 2 : n === 'gentille' ? 1 : (n === 'crise' && x.calme ? 1 : 0); };
+  const behOf = d => { const l = S.moments.filter(x => x.d === d); return l.length ? l[l.length - 1] : null; };
+  const behPts = d => { const b = behOf(d); return b ? momPts(b) : 0; };
   window.weekPoints = function (ds) {
     const a = weekStart(ds), b = addDays(a, 6); let p = 0;
     for (const e of S.log) if (e.d >= a && e.d <= b && e.st === 'done') { const m = mById(e.mid); if (m) p += m.pts; }
-    for (const x of S.moments) if (x.d >= a && x.d <= b) p += momPts(x);
+    for (let i = 0; i < 7; i++) p += behPts(addDays(a, i));
     return p;
   };
+  const dayGained = t => missionsFor(t).reduce((a, m) => { const e = entry(t, m.id); return a + (e && e.st === 'done' ? m.pts : 0); }, 0) + behPts(t);
+  const dayTotal = t => missionsFor(t).reduce((a, m) => a + m.pts, 0) + 2;
   const seenKey = () => 'jardin.seen.' + (ui.cid || ui.dataCid || '');
   const seen = () => { try { return JSON.parse(localStorage.getItem(seenKey()) || '[]'); } catch (e) { return []; } };
   const markSeen = k => { const s = seen(); if (!s.includes(k)) { s.push(k); try { localStorage.setItem(seenKey(), JSON.stringify(s.slice(-300))); } catch (e) { /* ignoré */ } } };
@@ -31,6 +35,7 @@
     S.requests.filter(r => r.st === 'pending').forEach(r => out.push({ kind: 'q', k: r.id, id: r.id, prio: 1, ic: I.chat, t: 'Nouvelle demande', s: r.txt }));
     const pend = S.log.filter(e => e.st === 'pending');
     if (pend.length) out.push({ kind: 'v', k: 'v', prio: 2, ic: I.check, t: pend.length + ' mission' + (pend.length > 1 ? 's' : '') + ' à valider', s: pend.map(e => (mById(e.mid) || { titre: '?' }).titre).slice(0, 3).join(', ') });
+    if (hm() >= '18:00' && !behOf(today())) out.push({ kind: 'b', k: 'b', prio: 2, ic: I.heart, t: 'Comportement du jour à valider', s: 'À faire avant « Avant de dormir »' });
     S.rewards.filter(r => r.req && !r.used).forEach(r => out.push({ kind: 'r', k: r.id, prio: 2, ic: I.gift, t: 'Récompense demandée', s: r.txt }));
     return out.sort((a, b) => a.prio - b.prio);
   }
@@ -51,7 +56,7 @@
   function pMenu() {
     const nw = notifs().filter(n => n.kind === 'w').length, rq = S.requests.filter(r => r.st === 'pending').length, rw = S.rewards.filter(r => r.req && !r.used).length;
     return pHead('Espace adulte', S.settings.prenom || '') + notifBar(true) +
-      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('p-valider', I.check, 'À valider', 'Missions du jour', pendCount())}${tile('p-missions', I.list, 'Missions', 'Comportement et Action')}${tile('p-demandes', I.chat, 'Demandes', 'Reçues et menu', rq)}${tile('p-meteo', I.cloud, 'Météo', 'Humeurs et mots', nw)}${tile('p-moments', I.heart, 'Gentillesse', '4 niveaux, crises')}${tile('p-regles', I.rules, 'Règles', 'Si ça, alors ça')}${tile('p-recompenses', I.gift, 'Récompenses', 'Gagnées et demandées', rw)}${tile('p-famille', I.heart, 'Famille', 'Adultes, enfants, mots de passe')}${tile('p-reglages', I.gear, 'Réglages', 'Objectif, temps d\'écran')}</div>
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('p-valider', I.check, 'À valider', 'Missions du jour', pendCount())}${tile('p-missions', I.list, 'Missions', 'Comportement et Action')}${tile('p-demandes', I.chat, 'Demandes', 'Reçues et menu', rq)}${tile('p-meteo', I.cloud, 'Météo', 'Humeurs et mots', nw)}${tile('p-moments', I.heart, 'Comportement', 'Note du jour à valider', behOf(today()) ? 0 : '!')}${tile('p-regles', I.rules, 'Règles', 'Si ça, alors ça')}${tile('p-recompenses', I.gift, 'Récompenses', 'Gagnées et demandées', rw)}${tile('p-famille', I.heart, 'Famille', 'Adultes, enfants, mots de passe')}${tile('p-reglages', I.gear, 'Réglages', 'Temps d\'écran')}</div>
       <button class="btn line block" data-a="unlock" style="margin-top:14px">Quitter l'espace adulte</button>`;
   }
   function pInfo() {
@@ -70,7 +75,7 @@
   }
   window.pValider = function () {
     const t = today(), ms = missionsFor(t);
-    const gained = ms.reduce((a, m) => { const e = entry(t, m.id); return a + (e && e.st === 'done' ? m.pts : 0); }, 0) + S.moments.filter(x => x.d === t).reduce((a, x) => a + momPts(x), 0);
+    const gained = dayGained(t), bh = behOf(t);
     const row = m => {
       const e = entry(t, m.id), st = e ? e.st : 'todo';
       const subs = m.subs.length ? `<div class="wrap">${m.subs.map((s, i) => `<span class="pill ${e && e.subs[i] ? 'ok' : 'later'}">${esc(s)}</span>`).join('')}</div>` : '';
@@ -79,7 +84,8 @@
       <div class="row"><button class="chip grow" aria-pressed="${st === 'done'}" data-a="vSet" data-id="${m.id}" data-s="done" style="border-radius:14px">Fait</button><button class="chip grow pk" aria-pressed="${st === 'skip'}" data-a="vSet" data-id="${m.id}" data-s="skip" style="border-radius:14px">Pas aujourd'hui</button></div></div>`;
     };
     const act = ms.filter(m => mtype(m) === 'action'), beh = ms.filter(m => mtype(m) === 'comportement');
-    return pHead('À valider', fmtDate(t)) + (ms.length ? (act.length ? `<h2 class="lab">Actions</h2><div class="col">${act.map(row).join('')}</div>` : '') + (beh.length ? `<h2 class="lab">Comportements</h2><div class="col">${beh.map(row).join('')}</div>` : '') : '<div class="card">Aucune mission prévue aujourd\'hui.</div>') +
+    const bcard = `<button class="card row" data-a="go" data-r="p-moments" style="width:100%;border:0;text-align:left;${bh ? '' : 'border:3px solid var(--vio)'}"><span style="color:var(--pink)">${ico(bh && nivOf(bh) !== 'crise' ? I.heart : I.cloud, 26)}</span><span class="grow"><span class="small" style="display:block">Comportement du jour</span><b>${bh ? esc(NIV[nivOf(bh)][0]) + ' (validé)' : 'À valider avant « Avant de dormir »'}</b></span><span class="pill" style="background:var(--pink)">${bh ? 'Modifier' : 'Valider'}</span></button>`;
+    return pHead('À valider', fmtDate(t)) + bcard + (ms.length ? (act.length ? `<h2 class="lab">Actions</h2><div class="col">${act.map(row).join('')}</div>` : '') + (beh.length ? `<h2 class="lab">Comportements</h2><div class="col">${beh.map(row).join('')}</div>` : '') : '<div class="card">Aucune mission prévue aujourd\'hui.</div>') +
       `<div class="row" style="margin-top:14px"><p class="grow">${gained} squishy${gained > 1 ? 's' : ''} gagné${gained > 1 ? 's' : ''} aujourd'hui.</p><button class="btn sm" data-a="seeTree">Voir son arbre</button></div>`;
   };
   window.pMissions = function () {
@@ -127,16 +133,18 @@
       form += `<button class="btn block" data-a="saveMoment">Enregistrer</button></div>`;
     }
     const b = (k, cls, ic) => `<button class="btn ${cls} block" style="min-height:64px;justify-content:flex-start" data-a="momentStart" data-k="${k}">${ic}${NIV[k][0]}<span class="small" style="margin-left:auto;color:inherit">${lbl[k]}</span></button>`;
-    return pHead('Gentillesse', 'Comment s\'est passé le moment ?') +
+    const bh = behOf(today());
+    const status = `<div class="card row" style="margin-bottom:12px;${bh ? '' : 'border:3px solid var(--vio)'}"><span style="color:var(--pink)">${bh ? (nivOf(bh) === 'crise' ? wx('orage', 30) : ico(nivOf(bh) === 'moyen' ? I.cloud : I.heart, 26)) : ico(I.cloud, 26)}</span><div class="grow"><p class="small">Comportement d'aujourd'hui (1 par jour)</p><p><b>${bh ? esc(NIV[nivOf(bh)][0]) + ' · validé à ' + esc(bh.t) : 'Pas encore validé'}</b></p></div></div>`;
+    return pHead('Comportement du jour', bh ? 'Tu peux le modifier : le dernier choix compte.' : 'Choisis le niveau de la journée. Lola le verra, puis pourra faire « Avant de dormir ».') + status +
       `<div class="col">${b('super', 'pink', ico(I.heart, 26, 2.4))}${b('gentille', 'soft', ico(I.heart, 26, 2.4))}${b('moyen', 'soft', ico(I.cloud, 26, 2.4))}${b('crise', 'ink', wx('orage', 30))}</div>` + form +
-      `<h2 class="lab">Derniers moments</h2><div class="col" style="gap:6px">${recent.length ? recent.map(x => { const n = nivOf(x); return `<div class="card row">${n === 'crise' ? wx('orage', 30) : `<span style="color:var(--pink)">${ico(n === 'moyen' ? I.cloud : I.heart, 24)}</span>`}<div class="grow"><p class="small">${esc(dateLabel(x.d))} à ${esc(x.t)}</p><p><b>${NIV[n][0]}</b>${x.note ? ' · ' + esc(x.note) : ''}${n === 'crise' ? (x.trig ? ' · ' + esc(x.trig) : '') + ((x.aide || []).length ? ' · a aidé : ' + esc(x.aide.join(', ')) : '') + (x.calme ? ' · retour au calme' : '') : ''}</p></div></div>`; }).join('') : '<p class="small">Rien noté pour le moment.</p>'}</div>`;
+      `<h2 class="lab">Historique</h2><div class="col" style="gap:6px">${recent.length ? recent.map(x => { const n = nivOf(x); return `<div class="card row">${n === 'crise' ? wx('orage', 30) : `<span style="color:var(--pink)">${ico(n === 'moyen' ? I.cloud : I.heart, 24)}</span>`}<div class="grow"><p class="small">${esc(dateLabel(x.d))} à ${esc(x.t)}</p><p><b>${NIV[n][0]}</b>${x.note ? ' · ' + esc(x.note) : ''}${n === 'crise' ? (x.trig ? ' · ' + esc(x.trig) : '') + ((x.aide || []).length ? ' · a aidé : ' + esc(x.aide.join(', ')) : '') + (x.calme ? ' · retour au calme' : '') : ''}</p></div></div>`; }).join('') : '<p class="small">Rien noté pour le moment.</p>'}</div>`;
   };
   A.momentStart = d => { ui.form = { type: d.k, note: '', trig: '', aide: [], calme: true }; ui.route = 'p-moments'; render(); };
   A.saveMoment = () => {
     const f = ui.form;
     S.moments.push({ d: today(), t: hm(), type: f.type, note: (f.note || '').trim(), trig: f.trig || '', aide: f.aide || [], calme: f.type === 'crise' ? !!f.calme : false });
     evalRewards(); save(); ui.form = null; render();
-    toast(f.type === 'super' ? 'Noté : +2 squishies' : f.type === 'gentille' ? 'Noté : +1 squishy' : f.type === 'crise' ? 'Noté. Aucun squishy perdu.' : 'Noté.');
+    toast(f.type === 'super' ? 'Comportement validé : +2 squishies' : f.type === 'gentille' ? 'Comportement validé : +1 squishy' : f.type === 'crise' ? 'Comportement validé. Aucun squishy perdu.' : 'Comportement validé.');
   };
   function pMeteoParent() {
     const list = S.weather.slice(-20).reverse();
@@ -148,13 +156,14 @@
       if (d.kind === 'w') { markSeen(d.k); ui.infoK = d.wk; ui.route = 'p-info'; render(); }
       else if (d.kind === 'q') { A.reply({ id: d.k }); }
       else if (d.kind === 'v') { ui.route = 'p-valider'; render(); }
+      else if (d.kind === 'b') { ui.route = 'p-moments'; render(); }
       else { ui.route = 'p-recompenses'; render(); }
     }
   });
   window.childHome = function () {
-    const t = today(), ms = missionsFor(t), pts = weekPoints(t), goal = S.settings.goal, n = Math.min(pts, goal);
+    const t = today(), ms = missionsFor(t), n = dayGained(t), tot = dayTotal(t), bh = behOf(t);
     const ws = S.weather.filter(x => x.d === t), m = ws.length ? ws[ws.length - 1] : null, rw = S.rewards.find(r => !r.used);
-    const left = goal - pts, nm = S.settings.prenom ? ' ' + esc(S.settings.prenom) : '';
+    const nm = S.settings.prenom ? ' ' + esc(S.settings.prenom) : '';
     const act = ms.filter(x => mtype(x) === 'action'), beh = ms.filter(x => mtype(x) === 'comportement');
     return `<div class="home">
   <div class="head row between"><div><h1 class="title">Salut${nm} !</h1><p class="subt">${esc(fmtDate(t))}</p></div>
@@ -163,10 +172,11 @@
     <div class="card row">${wx(m ? m.k : 'nuageux', 52)}<div class="grow"><p class="small">Ma météo ${ws.length > 1 ? 'du jour (' + ws.length + ')' : 'du moment'}</p><p style="font-family:Fredoka;font-weight:500;font-size:21px">${m ? esc(mood(m.k).l) : 'Pas encore choisie'}</p>${ws.length > 1 ? `<div class="row" style="gap:2px;margin-top:2px">${ws.map(w => wx(w.k, 24)).join('')}</div>` : ''}</div><button class="btn soft sm" data-a="go" data-r="meteo">${m ? 'Ajouter' : 'Choisir'}</button></div>
     <div class="card soft" style="border-radius:26px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px">
       ${tree(n, 300).replace('<svg', '<svg style="width:min(84vw,330px);height:auto"')}
-      <p style="font-family:Fredoka;font-weight:500;font-size:24px">${n} squishy${n > 1 ? 's' : ''} sur ${goal}</p>
-      <p class="small" style="font-size:15px">${left > 0 ? `Encore ${left} pour gagner 30 min d'écran en plus` : 'Objectif de la semaine atteint, bravo !'}</p>
-      <div class="bar" style="width:100%"><i style="width:${goal ? Math.min(100, Math.round(n / goal * 100)) : 0}%"></i></div>
+      <p style="font-family:Fredoka;font-weight:500;font-size:24px">${n} / ${tot} squishies</p>
+      <p class="small" style="font-size:15px">${n >= tot ? 'Journée parfaite, bravo !' : 'Squishies gagnés aujourd\'hui, sur ceux possibles'}</p>
+      <div class="bar" style="width:100%"><i style="width:${tot ? Math.min(100, Math.round(n / tot * 100)) : 0}%"></i></div>
     </div>
+    <div class="card row" style="${bh ? '' : 'border:3px dashed var(--vio)'}"><span style="color:var(--pink)">${bh ? (nivOf(bh) === 'crise' ? wx('orage', 36) : ico(nivOf(bh) === 'moyen' ? I.cloud : I.heart, 32)) : ico(I.cloud, 32)}</span><div class="grow"><p class="small">Mon comportement du jour</p><p style="font-family:Fredoka;font-weight:500;font-size:21px">${bh ? esc(NIV[nivOf(bh)][0]) : 'En attente d\'un parent'}</p><p class="small">${bh ? 'Validé par un parent' + (momPts(bh) ? ' · +' + momPts(bh) + (momPts(bh) > 1 ? ' squishies' : ' squishy') : '') : 'Un parent doit le valider'}</p></div></div>
   </div>
   <div class="col">
     <h2 class="lab" style="margin:0">Mes missions du jour</h2>
@@ -174,7 +184,7 @@
     ${beh.length ? `<h2 class="lab" style="margin:6px 0 0">Mes comportements</h2>${beh.map(x => missionRow(x, t)).join('')}` : ''}
     ${rw ? `<div class="card vio row" style="gap:12px"><span class="dot done" style="width:40px;height:40px;border-radius:20px;background:var(--viol);color:var(--vio)">${ico(I.gift, 24)}</span><div class="grow"><p class="small">Ma récompense</p><p style="font-family:Fredoka;font-weight:500;font-size:19px">${esc(rw.txt)}</p></div><button class="btn pink sm" data-a="useReward" data-id="${rw.id}">Utiliser</button></div>` : ''}
     <button class="btn pink block" data-a="go" data-r="demandes" style="margin-top:4px">Faire une demande</button>
-    <button class="btn ink block" data-a="dodo" style="min-height:60px;font-size:20px">🌙 Avant de dormir</button>
+    <button class="btn ink block" data-a="dodo" style="min-height:60px;font-size:20px;${bh ? '' : 'opacity:.55'}">🌙 Avant de dormir</button>${bh ? '' : '<p class="small" style="text-align:center">Disponible quand un parent a validé ton comportement.</p>'}
   </div></div>`;
   };
   window.childMeteo = function () {
@@ -194,7 +204,7 @@
   const MV = { soleil: 1, nuageux: .6, vent: .4, brouillard: .4, pluie: .3, orage: .2 };
   function stats() {
     const t = today(), ms = missionsFor(t), isDone = m => { const e = entry(t, m.id); return e && (e.st === 'done' || e.st === 'pending'); };
-    const missed = ms.filter(m => !isDone(m)), ws = S.weather.filter(x => x.d === t), mo = S.moments.filter(x => x.d === t);
+    const missed = ms.filter(m => !isDone(m)), ws = S.weather.filter(x => x.d === t), mo = behOf(t) ? [behOf(t)] : [];
     const reqs = S.requests.filter(r => r.d === t || r.rd === t);
     const sM = ms.length ? (ms.length - missed.length) / ms.length : .6;
     const sW = ws.length ? ws.reduce((a, w) => a + (MV[w.k] || .5), 0) / ws.length : .6;
@@ -287,7 +297,7 @@
     fxTimers.push(setTimeout(end, reduce ? 2500 : 5000));
   }
   Object.assign(A, {
-    dodo: () => { const l = stats().lvl; playFx(l, () => { ui.route = 'dodo'; ui.modal = null; render(); }); },
+    dodo: () => { if (!behOf(today())) { toast('Un parent doit d\'abord valider ton comportement'); return; } const l = stats().lvl; playFx(l, () => { ui.route = 'dodo'; ui.modal = null; render(); }); },
     dodoAgain: () => A.dodo()
   });
   NAV_P.splice(0, NAV_P.length, ['p-menu', 'Accueil', I.home], ['p-valider', 'Valider', I.check], ['p-missions', 'Missions', I.list], ['p-demandes', 'Demandes', I.chat], ['p-meteo', 'Météo', I.cloud]);
