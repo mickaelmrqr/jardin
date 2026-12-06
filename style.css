@@ -96,3 +96,13 @@ label.f{display:block;margin:12px 0 6px;font-size:14px;color:var(--sub)}
 }
 
 .btn[disabled]{opacity:.45;cursor:default}
+
+/* Vue ordinateur (parents) */
+@media (min-width:1100px) {
+  .main{max-width:1080px;padding:36px 48px}
+  .main>.col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .main input[type=text],.main input[type=time],.main input[type=number],.main input[type=password],.main textarea{max-width:640px}
+  .main>.btn.block,.main>.col+.btn.block{max-width:420px}
+  .title{font-size:34px}
+  .home{max-width:1000px;margin:0 auto}
+}
