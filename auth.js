@@ -235,7 +235,14 @@ function pFamille() {
 }
 
 // ---------- actions ----------
-const withBusy = async fn => { ui.au.busy = true; ui.au.err = ''; render(); try { await fn(); } catch (e) { ui.au.busy = false; ui.au.err = e.message; if (e.code === 'auth') { AUTH.adult = null; saveAuth(); } render(); } };
+const snapInputs = () => { const o = {}; document.querySelectorAll('#app input').forEach(i => { if (i.id) o[i.id] = i.value; }); return o; };
+const restoreInputs = o => { Object.keys(o).forEach(id => { const el = document.getElementById(id); if (el && !el.value) el.value = o[id]; }); };
+const withBusy = async fn => {
+  const snap = snapInputs(); ui.au.busy = true; ui.au.err = '';
+  const p = fn(); /* lit les cases avant le nouvel affichage */
+  render(); restoreInputs(snap);
+  try { await p; } catch (e) { ui.au.busy = false; ui.au.err = e.message; if (e.code === 'auth') { AUTH.adult = null; saveAuth(); } render(); restoreInputs(snap); }
+};
 function enterParent(r, token) {
   if (token) AUTH.adult = { token, email: r.email };
   saveAuth(); ui.fam = r;
