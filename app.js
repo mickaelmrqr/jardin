@@ -92,7 +92,6 @@ function evalRewards() {
     if (ok && r.seuil && weekPoints(t) < r.seuil) ok = false;
     if (ok) add(r.id + ':' + (!need.length ? ws : t), r.alors);
   }
-  if (S.settings.goal > 0 && weekPoints(t) >= S.settings.goal) add('goal:' + ws, "30 min d'écran en plus");
 }
 const dayMood = d => { const w = S.weather.filter(x => x.d === d); return w.length ? w[w.length - 1] : null; };
 
@@ -349,7 +348,6 @@ function pReglages() {
   const s = S.settings;
   return backBtn('p-plus') + pHead('Réglages') +
     `<label class="f" for="s-prenom">Prénom de ta fille</label><input id="s-prenom" type="text" data-s="prenom" value="${esc(s.prenom)}" maxlength="30">
-    <label class="f" for="s-goal">Objectif de squishies par semaine</label><input id="s-goal" type="number" min="1" max="30" data-s="goal" value="${s.goal}">
     <button class="btn soft block" style="margin-top:14px" data-a="changePin">Changer le code parents</button>
     <h2 class="lab">Synchronisation (Google Sheet)</h2><p class="small" style="margin-bottom:6px">Facultatif. Voir l'onglet Aide du Google Sheet pour obtenir l'adresse.</p>
     <label class="f" for="s-url">Adresse du script</label><input id="s-url" type="text" data-s="syncUrl" value="${esc(s.syncUrl)}" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off" spellcheck="false">
@@ -533,9 +531,9 @@ function tables() {
     'Demandes': [['id', 'Date', 'Demande', 'Statut', 'Réponse', 'Raison', 'Condition pour un oui', 'Date de réponse']].concat(S.requests.map(r => [r.id, r.d, r.txt, st[r.st], r.st === 'pending' ? '' : st[r.st], r.raison, r.cond, r.rd])),
     'Météo': [['Date', 'Heure', 'Météo', 'Mot']].concat(S.weather.map(w => [w.d, w.t, mood(w.k).l, w.mot + (w.parler ? ' [veut en parler]' : '')])),
     'Moments': [['Date', 'Heure', 'Type', 'Déclencheur', 'Ce qui a aidé', 'Retour au calme']].concat(S.moments.map(x => [x.d, x.t, x.type === 'gentil' ? 'Moment gentil' : 'Crise', x.type === 'gentil' ? x.note : x.trig, (x.aide || []).join(', '), x.calme ? 'OUI' : ''])),
-    'Squishies': [['Semaine du', 'Squishies gagnés', 'Objectif']].concat(Object.keys(weeks).sort().map(w => [w, weeks[w], S.settings.goal])),
+    'Squishies': [['Semaine du', 'Squishies gagnés']].concat(Object.keys(weeks).sort().map(w => [w, weeks[w]])),
     'Validations': [['Date', 'Mission (id)', 'Mission', 'Statut', 'Heure', 'Sous-tâches faites']].concat(S.log.filter(e => e.st !== 'todo').map(e => { const m = mById(e.mid); return [e.d, e.mid, m ? m.titre : '?', { done: 'Fait', skip: 'Pas aujourd\'hui', pending: 'En attente' }[e.st], e.at, (e.subs || []).filter(Boolean).length || '']; })),
-    'Réglages': [['Clé', 'Valeur'], ['Prénom', S.settings.prenom], ['Objectif de squishies par semaine', S.settings.goal], ['Version de l\'appli', 1]]
+    'Réglages': [['Clé', 'Valeur'], ['Prénom', S.settings.prenom], ['Version de l\'appli', 1]]
   };
 }
 async function post(body) {
