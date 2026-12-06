@@ -104,7 +104,7 @@
   <label class="f" for="f-titre">Mission</label><input id="f-titre" type="text" data-f="titre" value="${esc(f.titre)}" maxlength="60">
   <label class="f">Type</label><div class="wrap">${chip('Action', f.type !== 'comportement', 'fSet', 'data-k="type" data-v="action"')}${chip('Comportement', f.type === 'comportement', 'fSet', 'data-k="type" data-v="comportement"')}</div>
   <p class="small" style="margin-top:6px">${f.type === 'comportement' ? 'Comportement : une attitude à encourager. Nombre illimité.' : 'Action : quelque chose à faire (devoirs, ranger…). 4 à 5 maximum conseillées.'}${f.type !== 'comportement' && f.actif && nAct >= 5 ? ' <b style="color:var(--pink)">Tu as déjà ' + nAct + ' actions actives.</b>' : ''}</p>
-  <label class="f">Squishies gagnés</label><div class="wrap">${[1, 2, 3].map(n => chip(String(n), f.pts === n, 'fSet', `data-k="pts" data-v="${n}"`)).join('')}</div>
+  <label class="f">Squishies gagnés</label><div class="wrap">${[1, 2, 3, 4].map(n => chip(String(n), f.pts === n, 'fSet', `data-k="pts" data-v="${n}"`)).join('')}</div>
   <label class="f">Jours</label><div class="wrap">${DL.map((d, i) => chip(d + ' ' + DAYFULL[i].slice(1, 3), f.jours.includes(i + 1), 'fDay', `data-v="${i + 1}"`)).join('')}</div>
   <div class="row between" style="margin-top:12px"><span>Horaire à respecter</span>${sw(f.horaire, 'fToggle', 'data-k="horaire"', 'Horaire à respecter')}</div>
   ${f.horaire ? `<label class="f" for="f-avant">Avant</label><input id="f-avant" type="time" data-f="avant" value="${esc(f.avant || '18:00')}">` : ''}
