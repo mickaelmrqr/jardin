@@ -24,7 +24,7 @@
   }
 
   function parentItem() {
-    const q = S.requests.find(r => r.st === 'pending');
+    const q = S.requests.find(r => r.st === 'pending' && !r.del);
     if (q) return { id: 'q' + q.id, e: '💬', t: 'Nouvelle demande de ' + (S.settings.prenom || 'ton enfant'), s: q.txt, b: 'Répondre', go: () => A.reply({ id: q.id }) };
     const pend = S.log.filter(e => e.st === 'pending');
     if (pend.length) return { id: 'v', e: '✅', t: pend.length + ' mission' + (pend.length > 1 ? 's' : '') + ' à valider', s: 'Pour que les squishies soient gagnés', b: 'Valider', go: () => { ui.route = 'p-valider'; render(); } };
@@ -36,7 +36,7 @@
   function childItem() {
     const lim = addDays(today(), -1);
     const a = acked();
-    const r = S.requests.slice().reverse().find(x => x.st && x.st !== 'pending' && (x.rd || '') >= lim && !a.includes(rk(x)));
+    const r = S.requests.slice().reverse().find(x => !x.del && x.st && x.st !== 'pending' && (x.rd || '') >= lim && !a.includes(rk(x)));
     if (!r) return null;
     const head = r.st === 'oui' ? ['🎉', 'C\'est oui !'] : r.st === 'non' ? ['💜', 'Pas ce soir'] : ['⏳', 'Plus tard'];
     let s = r.raison ? r.raison : '';
