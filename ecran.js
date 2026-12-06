@@ -36,6 +36,7 @@
     list().forEach(function (x) { if (x.d === t) used += x.adj ? -x.adj * 60000 : (x.end || now) - x.start; });
     return ((S.settings.ecran || 60) + bonus()) * 60000 - used;
   }
+  window.xRem = function () { return { r: remaining(), a: active() || null }; };
   function fmt(ms) {
     var neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
