@@ -1,0 +1,15 @@
+{
+  "name": "Mon jardin",
+  "short_name": "Mon jardin",
+  "description": "Suivi des missions, des demandes et de la météo des humeurs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF0F8",
+  "theme_color": "#6D3DF0",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
