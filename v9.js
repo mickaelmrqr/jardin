@@ -1,0 +1,29 @@
+// Temps d'écran en direct sur la page parent : affichage + modification
+(function () {
+  'use strict';
+  const fmt = ms => { const neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60, p = n => (n < 10 ? '0' : '') + n; return (neg ? '+' : '') + (h ? h + ':' + p(m) : m) + ':' + p(r); };
+  const STEPS = [-15, -10, -5, 5, 10, 15];
+  function card() {
+    const x = window.xRem ? window.xRem() : null; if (!x) return '';
+    const a = x.a;
+    return `<div class="card" id="pt-card" style="margin-bottom:12px;text-align:center"><p class="lab" style="margin:0 0 4px">Temps d'écran de ${esc(S.settings.prenom || 'ton enfant')} (en direct)</p>
+    <div id="pt-t" style="font:600 44px Fredoka,system-ui,sans-serif;color:${x.r <= 0 ? 'var(--pink)' : 'var(--ink,#3A1B6E)'}">${fmt(x.r)}</div>
+    <p class="small" id="pt-s" style="margin:0 0 10px">${a ? 'En cours : ' + esc(a.scr) : 'Aucun écran en cours'} · restant aujourd'hui</p>
+    <div class="wrap" style="justify-content:center">${STEPS.map(m => `<button class="chip" data-a="scrAdj" data-m="${m}" style="min-height:48px">${m > 0 ? '+' : '−'}${Math.abs(m)} min</button>`).join('')}</div>
+    ${a ? '<button class="btn soft block" style="margin-top:10px" data-a="scrStop">Arrêter l\'écran en cours</button>' : ''}</div>`;
+  }
+  const _screen = window.screen;
+  window.screen = function () {
+    let h = _screen();
+    if (ui.mode === 'parent' && ui.route === 'p-menu') {
+      const k = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+      const i = h.indexOf(k); if (i > -1) h = h.slice(0, i) + card() + h.slice(i);
+    }
+    return h;
+  };
+  A.scrStop = () => { const a = window.xRem && window.xRem().a; if (!a) return; const n = Date.now(); a.end = n; a.u = n; save(); toast('Écran arrêté'); render(); };
+  setInterval(() => {
+    const t = document.getElementById('pt-t'); if (!t || !window.xRem) return;
+    const x = window.xRem(); t.textContent = fmt(x.r); t.style.color = x.r <= 0 ? 'var(--pink)' : 'var(--ink,#3A1B6E)';
+  }, 1000);
+})();
