@@ -1,7 +1,7 @@
 // Temps d'écran en direct sur la page parent : affichage + modification
 (function () {
   'use strict';
-  const fmt = ms => { const neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60, p = n => (n < 10 ? '0' : '') + n; return (neg ? '+' : '') + (h ? h + ':' + p(m) : m) + ':' + p(r); };
+  const fmt = ms => { ms = Math.max(0, ms); const neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60, p = n => (n < 10 ? '0' : '') + n; return (neg ? '+' : '') + (h ? h + ':' + p(m) : m) + ':' + p(r); };
   const STEPS = [-15, -10, -5, 5, 10, 15];
   function card() {
     const x = window.xRem ? window.xRem() : null; if (!x) return '';
