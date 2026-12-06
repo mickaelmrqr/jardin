@@ -246,7 +246,7 @@ function histoView(parent) {
   return (parent ? pHead('Météo des humeurs') : cHead('Ma météo', 'Cette semaine et les précédentes')) + `<div class="wrap" style="margin-bottom:14px">${tabs.map(([k, l]) => chip(l, ui.hv === k, 'hv', `data-k="${k}"`)).join('')}</div>` + body + leg + extra;
 }
 function childDemandes() {
-  const list = S.requests.slice().reverse();
+  const list = S.requests.filter(r => !r.del).slice().reverse();
   const card = r => {
     const pill = r.st === 'oui' ? '<span class="pill ok">Oui !</span>' : r.st === 'non' ? '<span class="pill later">Pas ce soir</span>' : r.st === 'plus' ? '<span class="pill later">Plus tard</span>' : '<span class="pill" style="background:#9A8CC0">En attente</span>';
     return `<div class="card ${r.st === 'oui' ? 'vio' : r.st === 'pending' ? '' : 'pink'}"><p class="small">Ta demande · ${esc(dateLabel(r.d))}</p><div class="row between" style="margin:2px 0 8px;align-items:flex-start"><p style="font-family:Fredoka;font-weight:500;font-size:20px;line-height:1.2">${esc(r.txt)}</p>${pill}</div>${r.raison ? `<p style="line-height:1.4">${esc(r.raison)}</p>` : ''}${r.cond ? `<p style="line-height:1.4;color:#A8186B;margin-top:4px">Pour un oui : ${esc(r.cond)}</p>` : ''}${r.st === 'pending' ? '<p class="small">Un grand va te répondre.</p>' : ''}</div>`;
@@ -310,8 +310,8 @@ function ruleForm() {
 function pDemandes() {
   const tabs = `<div class="wrap" style="margin-bottom:12px">${chip('Reçues', ui.dtab === 'recues', 'dtab', 'data-k="recues"')}${chip('Menu de demandes', ui.dtab === 'menu', 'dtab', 'data-k="menu"')}</div>`;
   if (ui.dtab === 'menu') return pHead('Demandes de ta fille') + tabs + `<p class="small" style="margin-bottom:10px">Ce qu'elle peut demander.</p><div class="col" style="gap:6px">${S.menu.map((m, i) => `<div class="card row" style="padding:4px 6px 4px 14px"><span class="grow">${esc(m)}</span><button class="btn soft sm" data-a="delMenu" data-i="${i}" aria-label="Retirer ${esc(m)}">${ico(I.trash, 18)}</button></div>`).join('')}</div><label class="f" for="newmenu">Ajouter une demande possible</label><div class="row"><input id="newmenu" type="text" maxlength="60" class="grow"><button class="btn sm" data-a="addMenu">Ajouter</button></div>`;
-  const list = S.requests.slice().reverse();
-  return pHead('Demandes de ta fille') + tabs + `<div class="col">${list.length ? list.map(r => `<div class="card col" style="gap:6px"><div class="row between" style="align-items:flex-start"><span style="font-family:Fredoka;font-weight:500;font-size:18px;line-height:1.2">${esc(r.txt)}</span><span class="pill ${r.st === 'oui' ? 'ok' : r.st === 'pending' ? '' : 'later'}" ${r.st === 'pending' ? '' : ''}>${{ pending: 'À traiter', oui: 'Oui', non: 'Pas ce soir', plus: 'Plus tard' }[r.st]}</span></div><p class="small">${esc(dateLabel(r.d))} à ${esc(r.t || '')}${r.raison ? ' · ' + esc(r.raison) : ''}</p>${r.st === 'pending' ? `<button class="btn sm" data-a="reply" data-id="${r.id}" style="align-self:flex-start">Répondre</button>` : `<button class="btn soft sm" data-a="reply" data-id="${r.id}" style="align-self:flex-start">Modifier la réponse</button>`}</div>`).join('') : '<div class="card">Aucune demande pour le moment.</div>'}</div>`;
+  const list = S.requests.filter(r => !r.del).slice().reverse();
+  return pHead('Demandes de ta fille') + tabs + `<div class="col">${list.length ? list.map(r => `<div class="card col" style="gap:6px"><div class="row between" style="align-items:flex-start"><span style="font-family:Fredoka;font-weight:500;font-size:18px;line-height:1.2">${esc(r.txt)}</span><span class="pill ${r.st === 'oui' ? 'ok' : r.st === 'pending' ? '' : 'later'}" ${r.st === 'pending' ? '' : ''}>${{ pending: 'À traiter', oui: 'Oui', non: 'Pas ce soir', plus: 'Plus tard' }[r.st]}</span></div><p class="small">${esc(dateLabel(r.d))} à ${esc(r.t || '')}${r.raison ? ' · ' + esc(r.raison) : ''}</p>${r.st === 'pending' ? `<button class="btn sm" data-a="reply" data-id="${r.id}" style="align-self:flex-start">Répondre</button>` : `<button class="btn soft sm" data-a="reply" data-id="${r.id}" style="align-self:flex-start">Modifier la réponse</button>`}<button class="btn line sm" data-a="delReq" data-id="${r.id}" style="align-self:flex-start">${ico(I.trash, 18)}Supprimer</button></div>`).join('') : '<div class="card">Aucune demande pour le moment.</div>'}</div>`;
 }
 const RAISONS = ['Devoirs pas finis', "Assez d'écran aujourd'hui", 'Heure du coucher', 'Autre'];
 const CONDS = ['Devoirs avant 18 h', 'Chambre rangée', 'Demain, si journée calme'];
@@ -478,6 +478,7 @@ const A = {
     if (f.id) Object.assign(S.rules.find(r => r.id === f.id), o); else S.rules.push(Object.assign({ id: 'r' + uid() }, o));
     save(); ui.form = null; ui.route = 'p-regles'; render();
   },
+  delReq: d => { ui.modal = { type: 'confirm', title: 'Supprimer cette demande ?', text: "Elle disparaît aussi chez l'enfant.", cb: () => { const r = S.requests.find(x => x.id === d.id); if (r) { r.del = 1; r.u = Date.now(); save(); } render(); } }; render(); },
   delRule: () => { const id = ui.form.id; ui.modal = { type: 'confirm', title: 'Supprimer cette règle ?', text: '', cb: () => { S.rules = S.rules.filter(r => r.id !== id); save(); ui.form = null; ui.route = 'p-regles'; render(); } }; render(); },
   fSet: d => { ui.form[d.k] = d.k === 'pts' ? Number(d.v) : d.v; render(); },
   fToggle: d => { ui.form[d.k] = !ui.form[d.k]; render(); },
