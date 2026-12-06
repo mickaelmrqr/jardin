@@ -38,6 +38,7 @@
   }
   window.xRem = function () { return { r: remaining(), a: active() || null }; };
   function fmt(ms) {
+    ms = Math.max(0, ms);
     var neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return (neg ? '+' : '') + (h ? h + ':' + p(m) : m) + ':' + p(r);
@@ -171,7 +172,7 @@
   function paint(full) {
     if (!bar) return;
     var a = active(), r = remaining();
-    var cls = a ? (r <= 0 ? 'zero' : r < 5 * 60000 ? 'low' : 'run') : '';
+    var cls = r <= 0 ? 'zero' : a ? (r < 5 * 60000 ? 'low' : 'run') : '';
     bar.firstChild.className = 'xin'; bar.className = (open ? 'open ' : '') + cls;
     bar.querySelector('#xt').textContent = fmt(r);
     bar.querySelector('#xtx').textContent = a ? a.scr : 'Temps d’écran';
@@ -187,6 +188,7 @@
       gob.disabled = !a && !pick;
     }
     alerts(a, r);
+    if (a && r <= 0) { var n = Date.now(); a.end = n + r; a.u = n; save(); paint(true); }
   }
   function visible() { var app = document.getElementById('app'); return !!(app && app.querySelector('.nav')) && typeof S !== 'undefined' && S && S.settings; }
   window.render = function () {
