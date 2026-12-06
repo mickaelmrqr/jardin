@@ -9,7 +9,7 @@
       /* fenêtres de confirmation et messages : centrés sur la page */
       '.overlay{align-items:center!important;padding:16px;box-sizing:border-box}.sheet{border-radius:28px!important;max-height:88%!important}' +
       '.toast{bottom:auto!important;top:50%!important;transform:translate(-50%,-50%)!important}' +
-      /* bandeaux du bas : contour net, sans ombre (l'ombre s'affichait dans un carré sur certaines tablettes) */
+      /* ombre identique et non coupée sur les deux bandeaux du bas */
       '#xbar,#lbar{filter:none!important}#xbar .xin,#lbar .lin{box-shadow:none!important;border:3px solid #D9CCFA!important}' +
       '#xbar.run .xin,#lbar.run .lin{border-color:#9A78F5!important}#xbar.low .xin{border-color:#FFC93C!important}#xbar.zero .xin{border-color:#FF6F91!important}#lbar.done .lin{border-color:#3DBE7A!important}' +
       '.ldate{display:none}.pmini{display:none}' +
@@ -22,7 +22,7 @@
       C + '.main[data-r=home]{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:190px!important}' +
       '@media (min-width:700px){' +
       C + '.main[data-r=home]{padding-bottom:14px!important;overflow:hidden}' +
-      H + '{grid-template-columns:minmax(230px,1fr) minmax(0,1.05fr) minmax(230px,1fr)!important;grid-template-rows:auto auto auto auto minmax(0,1fr)!important;gap:8px 14px!important}' +
+      H + '{grid-template-columns:minmax(230px,1fr) minmax(0,1.25fr) minmax(230px,1fr)!important;grid-template-rows:auto auto auto auto minmax(0,1fr)!important;gap:8px 14px!important}' +
       H + '>.head{grid-column:1!important;grid-row:1!important}' +
       H + '>.col:nth-child(2){display:contents!important}' +
       H + '>.col:nth-child(2)>:nth-child(1){grid-column:1;grid-row:2}' +
@@ -32,7 +32,9 @@
       H + '>.col:nth-child(2)>:nth-child(5){grid-column:1;grid-row:5;align-self:start}' +
       H + '>.col:nth-child(2)>.tabonly .btn{width:100%;min-height:54px}' +
       H + '>.col:nth-child(3){grid-column:3!important;grid-row:1/-1!important;overflow-y:scroll!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:2px 22px 160px 2px!important;margin-right:-22px!important;height:0!important;min-height:100%!important}' +
-      H + ' .card.soft svg{height:min(42vh,390px)!important;width:auto!important;max-width:100%}' +
+      H + '>.col:nth-child(2)>:nth-child(2){background:transparent!important;box-shadow:none!important;border:0!important;padding-bottom:80px!important}' +
+      H + ' .card.soft .bar{background:#E6DAFB!important}' +
+      H + ' .card.soft svg{width:100%!important;height:auto!important;max-height:min(60vh,560px)!important}' +
       H + ' .ldate{display:block;margin:0;font:600 22px Fredoka,system-ui,sans-serif;color:#6B4A9E;text-transform:capitalize}}' +
       /* grande tablette / PC : Menu | Lecture | Temps d'écran sur une même ligne en bas */
       '@media (min-width:900px){' +
@@ -67,6 +69,24 @@
     } catch (e) {  /* ignoré */ }
     return h;
   };
+  /* l'appareil se souvient de son affichage : enfant ou parent */
+  try {
+    var role = function (r) { try { if (r) { if (AUTH.role !== r) { AUTH.role = r; saveAuth(); } } else if (AUTH.role) { delete AUTH.role; saveAuth(); } } catch (e) { /* ignoré */ } };
+    var wrap = function (k, f) { var o = A[k]; if (typeof o !== 'function') return; A[k] = function () { var r = o.apply(this, arguments); try { f(r); } catch (e) { /* ignoré */ } return r; }; };
+    wrap('goChild', function () { if (AUTH.child) role('child'); });
+    wrap('childGo', function (r) { Promise.resolve(r).then(function () { if (AUTH.child) role('child'); }); });
+    wrap('goAdult', function () { role('parent'); });
+    wrap('adultOut', function () { role(null); });
+    wrap('childOut', function () { role(null); });
+    if (!AUTH.role) role(AUTH.child ? 'child' : AUTH.adult ? 'parent' : null);
+    var toParent = function () { ui.mode = 'adult'; ui.au = { step: 'pw' }; ui.form = null; ui.preview = false; ui.route = 'home'; render(); };
+    if (AUTH.role === 'parent' && AUTH.adult && ui.mode === 'child' && !ui.preview) toParent();
+    document.addEventListener('visibilitychange', function () {
+      var was = ui.mode === 'parent', long = ui.hiddenAt && Date.now() - ui.hiddenAt > 120000;
+      if (document.hidden || !(was && long)) return;
+      setTimeout(function () { if (AUTH.role === 'parent' && AUTH.adult && !document.hidden && ui.mode !== 'adult') toParent(); }, 0);
+    }, true);
+  } catch (e) { /* ignoré */ }
   /* date au-dessus de l'arbre (tablette) */
   var prev = window.render;
   window.render = function () {
@@ -78,4 +98,5 @@
       if (d && tree) { var p = document.createElement('p'); p.className = 'ldate'; p.textContent = d.textContent; tree.insertBefore(p, tree.firstChild); }
     } catch (e) { /* ignoré */ }
   };
+  if (document.querySelector('#app .nav')) window.render();
 })();
