@@ -38,7 +38,7 @@
   /* ordinateur (souris, écran large) : on démarre sur la vue adulte, pas sur la vue enfant */
   try {
     const pc = window.matchMedia && matchMedia('(pointer:fine) and (hover:hover)').matches && window.innerWidth >= 900;
-    if (pc && AUTH.adult && ui.mode === 'child' && !ui.preview) { ui.mode = 'adult'; ui.au = { step: 'pw' }; ui.form = null; ui.route = 'home'; render(); }
+    if (pc && ui.mode === 'child' && !ui.preview) { ui.mode = 'adult'; ui.au = { step: AUTH.adult ? 'pw' : 'google' }; ui.form = null; ui.route = 'home'; render(); }
   } catch (e) { /* ignoré */ }
 
   /* souris : un visuel de survol sur tous les boutons et zones cliquables */
@@ -46,10 +46,19 @@
     const s = document.createElement('style'); s.id = 'v10-hover';
     const sel = 'button:not(:disabled),[data-a],.chip,.card[data-a],.nav button,select,label[for],summary,a[href]';
     s.textContent = '@media (hover:hover) and (pointer:fine){' +
-      sel.split(',').map(x => x + ':hover').join(',') + '{cursor:pointer;filter:brightness(.94) saturate(1.1);box-shadow:0 0 0 3px rgba(126,85,232,.35),0 4px 12px rgba(58,27,110,.18)!important;transform:translateY(-1px)}' +
+      sel.split(',').map(x => x + ':hover').join(',') + '{cursor:pointer;filter:brightness(.93) saturate(1.15);box-shadow:0 0 0 3px rgba(126,85,232,.7),0 6px 16px rgba(58,27,110,.25)!important;transform:translateY(-2px) scale(1.02)}' +
       sel.split(',').map(x => x + ':active').join(',') + '{transform:translateY(0) scale(.98);filter:brightness(.88)}' +
       sel.split(',').map(x => x + ':focus-visible').join(',') + '{outline:3px solid #7E55E8;outline-offset:2px}' +
       'button,[data-a],.chip{transition:filter .15s,box-shadow .15s,transform .15s}}' +
+      /* PC : les deux barres du bas (lecture et temps d\'écran) ont exactement le même style */
+      '@media (min-width:900px) and (orientation:landscape){' +
+      'body[data-mode=parent] #lbar{margin-bottom:-8px}' +
+      'body[data-mode=parent] #lbar .lin,body[data-mode=parent] #xbar .xin{border-radius:0!important;border-width:3px 0 0!important;box-sizing:border-box}' +
+      'body[data-mode=parent] #lbar .lhd,body[data-mode=parent] #xbar .xhd{min-height:52px;padding:8px 14px;font:700 16px Nunito,system-ui,sans-serif}' +
+      'body[data-mode=parent] #lbar .lhd b,body[data-mode=parent] #xbar .xhd b{font:600 22px Fredoka,system-ui,sans-serif}' +
+      'body[data-mode=parent] #lbar .lhd small{display:none}' +
+      'body[data-mode=parent] #lbar .lhd,body[data-mode=parent] #lbar .lbd{max-width:1080px;margin:0 auto;box-sizing:border-box;width:100%}' +
+      'body[data-mode=parent] #lbar .lpg{max-width:1052px;width:calc(100% - 28px);margin:0 auto 6px}}' +
       '@media (prefers-reduced-motion:reduce){button,[data-a],.chip{transition:none!important;transform:none!important}}';
     document.head.appendChild(s);
   } catch (e) { /* ignoré */ }
