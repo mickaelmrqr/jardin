@@ -40,4 +40,17 @@
     const pc = window.matchMedia && matchMedia('(pointer:fine) and (hover:hover)').matches && window.innerWidth >= 900;
     if (pc && AUTH.adult && ui.mode === 'child' && !ui.preview) { ui.mode = 'adult'; ui.au = { step: 'pw' }; ui.form = null; ui.route = 'home'; render(); }
   } catch (e) { /* ignoré */ }
+
+  /* souris : un visuel de survol sur tous les boutons et zones cliquables */
+  try {
+    const s = document.createElement('style'); s.id = 'v10-hover';
+    const sel = 'button:not(:disabled),[data-a],.chip,.card[data-a],.nav button,select,label[for],summary,a[href]';
+    s.textContent = '@media (hover:hover) and (pointer:fine){' +
+      sel.split(',').map(x => x + ':hover').join(',') + '{cursor:pointer;filter:brightness(.94) saturate(1.1);box-shadow:0 0 0 3px rgba(126,85,232,.35),0 4px 12px rgba(58,27,110,.18)!important;transform:translateY(-1px)}' +
+      sel.split(',').map(x => x + ':active').join(',') + '{transform:translateY(0) scale(.98);filter:brightness(.88)}' +
+      sel.split(',').map(x => x + ':focus-visible').join(',') + '{outline:3px solid #7E55E8;outline-offset:2px}' +
+      'button,[data-a],.chip{transition:filter .15s,box-shadow .15s,transform .15s}}' +
+      '@media (prefers-reduced-motion:reduce){button,[data-a],.chip{transition:none!important;transform:none!important}}';
+    document.head.appendChild(s);
+  } catch (e) { /* ignoré */ }
 })();
