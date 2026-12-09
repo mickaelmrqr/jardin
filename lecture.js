@@ -87,7 +87,7 @@
   }
   window.render = function () {
     prev.apply(this, arguments);
-    var xb = document.getElementById('xbar'), v = ui.mode === 'child' && xb && xb.style.display !== 'none' && typeof S !== 'undefined' && S && S.settings;
+    var xb = document.getElementById('xbar'), v = (ui.mode === 'child' || ui.mode === 'parent') && xb && xb.style.display !== 'none' && typeof S !== 'undefined' && S && S.settings;
     if (!v) { if (bar) bar.style.display = 'none'; return; }
     ensure().style.display = ''; paint(true);
   };
