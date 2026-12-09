@@ -56,12 +56,12 @@
   /* souris : un visuel de survol sur tous les boutons et zones cliquables */
   try {
     const s = document.createElement('style'); s.id = 'v10-hover';
-    const sel = 'button:not(:disabled),[data-a],.chip,.card[data-a],.nav button,select,label[for],summary,a[href]';
+    const sel = 'button:not(:disabled)';
     s.textContent = '@media (hover:hover) and (pointer:fine){' +
       sel.split(',').map(x => x + ':hover').join(',') + '{cursor:pointer;filter:brightness(.93) saturate(1.15);box-shadow:0 0 0 3px rgba(126,85,232,.7),0 6px 16px rgba(58,27,110,.25)!important;transform:translateY(-2px) scale(1.02)}' +
       sel.split(',').map(x => x + ':active').join(',') + '{transform:translateY(0) scale(.98);filter:brightness(.88)}' +
       sel.split(',').map(x => x + ':focus-visible').join(',') + '{outline:3px solid #7E55E8;outline-offset:2px}' +
-      'button,[data-a],.chip{transition:filter .15s,box-shadow .15s,transform .15s}}' +
+      'button{transition:filter .15s,box-shadow .15s,transform .15s}}' +
       /* PC (vue adulte) : lecture et temps d\'écran sur la même ligne, petits, en bas à droite */
       '@media (min-width:900px){' +
       'body[data-mode=parent] #xbar{left:auto!important;right:14px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:min(300px,30vw)!important;padding:0!important}' +
@@ -73,7 +73,7 @@
       'body[data-mode=parent] #lbar .lhd small{display:none}' +
       'body[data-mode=parent] #lbar .lpg{margin:0 12px 3px;height:5px}' +
       'body[data-mode=parent] .main{padding-bottom:84px!important}}' +
-      '@media (prefers-reduced-motion:reduce){button,[data-a],.chip{transition:none!important;transform:none!important}}';
+      '@media (prefers-reduced-motion:reduce){button{transition:none!important;transform:none!important}}';
     document.head.appendChild(s);
   } catch (e) { /* ignoré */ }
 })();
