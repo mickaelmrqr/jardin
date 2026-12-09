@@ -56,7 +56,7 @@
   /* souris : un visuel de survol sur tous les boutons et zones cliquables */
   try {
     const s = document.createElement('style'); s.id = 'v10-hover';
-    const sel = 'button:not(:disabled)';
+    const sel = 'button:not(:disabled):not(.lhd):not(.xhd)';
     s.textContent = '@media (hover:hover) and (pointer:fine){' +
       sel.split(',').map(x => x + ':hover').join(',') + '{cursor:pointer;filter:brightness(.93) saturate(1.15);box-shadow:0 0 0 3px rgba(126,85,232,.7),0 6px 16px rgba(58,27,110,.25)!important;transform:translateY(-2px) scale(1.02)}' +
       sel.split(',').map(x => x + ':active').join(',') + '{transform:translateY(0) scale(.98);filter:brightness(.88)}' +
@@ -71,6 +71,9 @@
       'body[data-mode=parent] #lbar .lhd,body[data-mode=parent] #xbar .xhd{max-width:none!important;margin:0!important;min-height:36px;padding:2px 12px;gap:8px;font:700 15px Nunito,system-ui,sans-serif}' +
       'body[data-mode=parent] #lbar .lhd b,body[data-mode=parent] #xbar .xhd b{font:600 20px Fredoka,system-ui,sans-serif}' +
       'body[data-mode=parent] #lbar .lhd small{display:none}' +
+      'body[data-mode=parent] #lbar:not(.open) .lbd,body[data-mode=parent] #xbar:not(.open) .xbd{display:none!important}' +
+      'body[data-mode=parent] #lbar .lin,body[data-mode=parent] #xbar .xin{overflow:hidden}' +
+      'body[data-mode=parent] #lbar .lhd,body[data-mode=parent] #xbar .xhd{cursor:pointer}' +
       'body[data-mode=parent] #lbar .lpg{margin:0 12px 3px;height:5px}' +
       'body[data-mode=parent] .main{padding-bottom:84px!important}}' +
       '@media (prefers-reduced-motion:reduce){button{transition:none!important;transform:none!important}}';
