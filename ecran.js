@@ -38,7 +38,7 @@
   }
   /* temps prévu pour le jour : réglage du jour de la semaine, sinon temps par défaut */
   function planned(t) {
-    var j = S.settings.ecranJ, v = j && j[dowOf(t) - 1];
+    var pe = (S.screens || []).find(function (x) { return x.id === 'plan-ecran'; }), j = (pe && pe.plan) || S.settings.ecranJ, v = j && j[dowOf(t) - 1];
     return (v === null || v === undefined || v === '' || isNaN(+v)) ? (S.settings.ecran || 60) : +v;
   }
   window.xRem = function () { return { r: remaining(), a: active() || null }; };
