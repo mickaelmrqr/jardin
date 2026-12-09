@@ -34,4 +34,10 @@
   };
   const _ex = window.exportable;
   window.exportable = function () { const c = _ex(); c.settings.ecranJ = S.settings.ecranJ || null; return c; };
+
+  /* ordinateur (souris, écran large) : on démarre sur la vue adulte, pas sur la vue enfant */
+  try {
+    const pc = window.matchMedia && matchMedia('(pointer:fine) and (hover:hover)').matches && window.innerWidth >= 900;
+    if (pc && AUTH.adult && ui.mode === 'child' && !ui.preview) { ui.mode = 'adult'; ui.au = { step: 'pw' }; ui.form = null; ui.route = 'home'; render(); }
+  } catch (e) { /* ignoré */ }
 })();
