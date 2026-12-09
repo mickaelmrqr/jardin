@@ -34,18 +34,49 @@
     toast('Temps d\'écran enregistrés'); render();
   };
 
+  /* reset de la journée : tout ce qui concerne aujourd'hui repart de zéro, le temps d'écran revient au temps prévu */
+  const purgeGone = () => {
+    const g = (S.gone || []).map(x => x.k); if (!g.length) return;
+    S.moments = (S.moments || []).filter(x => !g.includes('m|' + x.d + '|' + x.t + '|' + x.type));
+    if (S.screens) S.screens = S.screens.filter(x => !g.includes('s|' + x.id));
+  };
+  A.resetDay = () => {
+    ui.modal = {
+      type: 'confirm', title: 'Remettre la journée à zéro ?',
+      text: 'Missions, comportement, météo, temps d\'écran utilisé et bonus d\'aujourd\'hui seront effacés. Le temps d\'écran reprend le temps prévu. Impossible d\'annuler.',
+      cb: () => {
+        const t = today(), now = Date.now(); S.gone = S.gone || [];
+        const gone = k => S.gone.push({ k, u: now });
+        S.log.filter(e => e.d === t && e.st !== 'todo').forEach(e => setEntry(t, e.mid, { st: 'todo', at: '' }));
+        S.moments.filter(x => x.d === t).forEach(x => gone('m|' + x.d + '|' + x.t + '|' + x.type));
+        S.moments = S.moments.filter(x => x.d !== t);
+        S.weather.filter(x => x.d === t).forEach(x => gone('w|' + x.d + '|' + x.t + '|' + x.k));
+        S.weather = S.weather.filter(x => x.d !== t);
+        const sc = x => x.id !== 'plan-ecran' && (x.d === t || x.d === 'L' + t);
+        (S.screens || []).filter(sc).forEach(x => gone('s|' + x.id));
+        S.screens = (S.screens || []).filter(x => !sc(x));
+        S.requests.forEach(r => { if (r.st === 'oui' && r.bonus && (r.bd || r.rd) === t) { r.bonus = 0; r.bd = ''; } });
+        S.rewards.forEach(r => { if (r.used && r.ud === t && /\d+\s*min/.test(r.txt || '')) r.ud = ''; });
+        save(true); try { if (window.syncNow) syncNow(true); } catch (x) { /* ignoré */ }
+        ui.modal = null; toast('Journée remise à zéro'); render();
+      }
+    };
+    render();
+  };
+
   const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   const _pr = window.pReglages;
   window.pReglages = function () {
     let h = _pr().replace('Temps d\'écran par jour (minutes)', 'Temps d\'écran par défaut (minutes)');
     const d = S.settings.ecran || 60, j = getPlan();
     const sec = '<h2 class="lab" style="margin-top:18px">Temps d\'écran prévu chaque jour</h2><p class="small" style="margin-bottom:8px">Chaque jour, le temps d\'écran revient à cette valeur (les bonus de la veille ne comptent plus). Laisse vide pour utiliser le temps par défaut.</p>' +
-      '<div style="display:grid;grid-template-columns:1fr 100px;gap:6px 10px;align-items:center">' + DAYS.map((n, i) => '<label for="s-ej' + i + '">' + n + '</label><input id="s-ej' + i + '" type="number" min="0" max="600" data-j="' + i + '" placeholder="' + d + '" value="' + (j[i] === null || j[i] === undefined ? '' : j[i]) + '">').join('') + '</div><button class="btn block" style="margin-top:12px" data-a="savePlan">Enregistrer</button>';
+      '<div style="display:grid;grid-template-columns:1fr 100px;gap:6px 10px;align-items:center">' + DAYS.map((n, i) => '<label for="s-ej' + i + '">' + n + '</label><input id="s-ej' + i + '" type="number" min="0" max="600" data-j="' + i + '" placeholder="' + d + '" value="' + (j[i] === null || j[i] === undefined ? '' : j[i]) + '">').join('') + '</div><button class="btn block" style="margin-top:12px" data-a="savePlan">Enregistrer</button>' +
+      '<h2 class="lab" style="margin-top:18px">Remettre la journée à zéro</h2><p class="small" style="margin-bottom:8px">Efface les missions, le comportement, la météo, le temps d\'écran utilisé et les bonus d\'aujourd\'hui. Le temps d\'écran revient au temps prévu pour ce jour.</p><button class="btn line block" data-a="resetDay">Reset de la journée</button>';
     const m = '<div class="col" style="margin-top:14px"><button class="btn soft block" data-a="exportData">';
     return h.indexOf(m) > -1 ? h.replace(m, sec + m) : h + sec;
   };
   const _ex = window.exportable;
-  window.exportable = function () { const c = _ex(); c.settings.ecranJ = S.settings.ecranJ || null; return c; };
+  window.exportable = function () { purgeGone(); const c = _ex(); c.settings.ecranJ = S.settings.ecranJ || null; return c; };
 
   /* ordinateur (souris, écran large) : on démarre sur la vue adulte, pas sur la vue enfant */
   try {
