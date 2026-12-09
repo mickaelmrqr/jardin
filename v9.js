@@ -33,12 +33,6 @@
     return h;
   };
   A.scrStop = () => { const a = window.xRem && window.xRem().a; if (!a) return; const n = Date.now(); a.end = n; a.u = n; save(); toast('Écran arrêté'); render(); };
-  document.addEventListener('input', e => {
-    const el = e.target; if (!el || !el.dataset || el.dataset.j === undefined) return;
-    const j = (S.settings.ecranJ || []).slice(0, 7); while (j.length < 7) j.push(null);
-    j[+el.dataset.j] = el.value === '' ? null : Math.max(0, Math.min(600, Number(el.value) || 0));
-    S.settings.ecranJ = j.every(v => v === null) ? null : j; save(true);
-  });
   setInterval(() => {
     const t = document.getElementById('pt-t'); if (!t || !window.xRem) return;
     const x = window.xRem(); t.textContent = fmt(x.r); t.style.color = x.r <= 0 ? 'var(--pink)' : 'var(--ink,#3A1B6E)';
