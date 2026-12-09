@@ -28,13 +28,18 @@
   function bonus() {
     var t = today(), b = 0;
     (S.rewards || []).forEach(function (r) { if (r.used && r.ud === t) { var m = /(\d+)\s*min/.exec(r.txt || ''); if (m) b += +m[1]; } });
-    (S.requests || []).forEach(function (r) { if (r.st === 'oui' && r.rd === t && r.bonus) b += +r.bonus || 0; });
+    (S.requests || []).forEach(function (r) { if (r.st === 'oui' && (r.bd || r.rd) === t && r.bonus) b += +r.bonus || 0; });
     return b;
   }
   function remaining() {
     var t = today(), used = 0, now = Date.now();
     list().forEach(function (x) { if (x.d === t) used += x.adj ? -x.adj * 60000 : (x.end || now) - x.start; });
-    return ((S.settings.ecran || 60) + bonus()) * 60000 - used;
+    return (planned(t) + bonus()) * 60000 - used;
+  }
+  /* temps prévu pour le jour : réglage du jour de la semaine, sinon temps par défaut */
+  function planned(t) {
+    var j = S.settings.ecranJ, v = j && j[dowOf(t) - 1];
+    return (v === null || v === undefined || v === '' || isNaN(+v)) ? (S.settings.ecran || 60) : +v;
   }
   window.xRem = function () { return { r: remaining(), a: active() || null }; };
   function fmt(ms) {
